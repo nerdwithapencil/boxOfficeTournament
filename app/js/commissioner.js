@@ -317,12 +317,16 @@ export async function renderSeasonsAdmin() {
       note = n === 64 ? 'Ready to open.' : `${n} of 64 films imported. Import the rest first.`;
     } else if (sn.state === 'open') {
       const sub = await submissionSummary(sn.id);
-      action = `<button data-act="launch|${sn.id}">Launch tournament</button>`;
+      // The app only shows one live season at a time, so launching a second
+      // one would replace the current season on everyone's screens.
+      const otherLive = seasons.find((s) => s.state === 'live' && s.id !== sn.id);
+      action = `<button data-act="launch|${sn.id}" ${otherLive ? 'disabled' : ''}>Launch tournament</button>`;
+      const launchNote = otherLive ? ` Can't launch until the ${otherLive.year} tournament is ended.` : '';
       if (sn.commissioner_preview) {
         action += `<button class="secondary" data-act="reveal|${sn.id}">Make visible to everyone</button>`;
-        note = `Only you can see Fill Your Bracket for this season right now. ${sub.done} of ${sub.total} brackets submitted.`;
+        note = `Only you can see Fill Your Bracket for this season right now. ${sub.done} of ${sub.total} brackets submitted.${launchNote}`;
       } else {
-        note = `${sub.done} of ${sub.total} brackets submitted.` + (sub.missing.length ? ` Still waiting on ${sub.missing.join(', ')}.` : '');
+        note = `${sub.done} of ${sub.total} brackets submitted.` + (sub.missing.length ? ` Still waiting on ${sub.missing.join(', ')}.` : '') + launchNote;
       }
     } else if (sn.state === 'live') {
       const un = await unscoredCount(sn.id);
@@ -420,6 +424,7 @@ async function seasonAction(act) {
   }
 
   renderSeasonsAdmin();
+  document.dispatchEvent(new Event('seasons-changed'));
 }
 
 export async function openSeasonsAdmin() {

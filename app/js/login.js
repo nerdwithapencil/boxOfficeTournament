@@ -189,6 +189,15 @@ segFull.addEventListener('click', () => {
   renderFullBracket();
 });
 
+// The tab's visibility depends on season state, which the commissioner
+// changes while the app is already open — so recheck on every state change
+// (commissioner.js fires 'seasons-changed'), not just at sign-in.
+async function refreshFillTab() {
+  const fillSeason = await getFillSeason(isCommissioner);
+  document.getElementById('nav-fillbracket').style.display = fillSeason ? '' : 'none';
+}
+document.addEventListener('seasons-changed', refreshFillTab);
+
 async function showSignedIn(session) {
   const { data: player } = await supabase
     .from('players')
@@ -206,8 +215,7 @@ async function showSignedIn(session) {
   whoEl.textContent = displayName;
   commissionerLinks.style.display = isCommissioner ? 'block' : 'none';
 
-  const fillSeason = await getFillSeason(isCommissioner);
-  document.getElementById('nav-fillbracket').style.display = fillSeason ? '' : 'none';
+  await refreshFillTab();
 
   await renderBracket(session, displayName);
 }
