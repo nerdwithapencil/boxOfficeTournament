@@ -32,7 +32,7 @@ async function getSeasonHistory(targetId) {
       if (sn.state !== 'live' && sn.state !== 'ended') continue;
       const films = await getSeasonFilms(sn.id);
       const entries = await buildEntries(sn, films, { user: { id: targetId } });
-      const ranked = rankByPoints(entries);
+      const ranked = rankByPoints(entries, sn.tiebreaker_answer);
       const entry = ranked.find((e) => e.playerId === targetId);
       if (!entry) continue;
       const isLive = sn.state !== 'ended';
